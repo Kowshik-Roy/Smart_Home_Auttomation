@@ -17,6 +17,7 @@ import com.smarthome.automation.ui.screens.InAppChatScreen
 import com.smarthome.automation.ui.screens.LoginScreen
 import com.smarthome.automation.ui.screens.ProviderDashboardScreen
 import com.smarthome.automation.ui.screens.SmartAssistantScreen
+import com.smarthome.automation.ui.screens.SplashScreen
 import com.smarthome.automation.ui.theme.SmartHomeTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,11 +26,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             SmartHomeTheme {
+                var showSplash by remember { mutableStateOf(true) }
                 var currentUser by remember { mutableStateOf<DemoUser?>(null) }
                 var activeChatRequest by remember { mutableStateOf<ServiceRequest?>(null) }
                 var showAssistant by remember { mutableStateOf(false) }
 
                 when {
+                    showSplash -> {
+                        SplashScreen(onSplashFinished = { showSplash = false })
+                    }
                     currentUser == null -> {
                         LoginScreen(onLoginSuccess = { currentUser = it })
                     }
