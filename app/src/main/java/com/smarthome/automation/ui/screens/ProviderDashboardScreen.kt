@@ -49,7 +49,10 @@ import com.smarthome.automation.data.RequestStatus
 import com.smarthome.automation.data.ServiceRequest
 import com.smarthome.automation.data.UrgencyLevel
 import com.smarthome.automation.ui.components.AnimatedActionButton
+import com.smarthome.automation.ui.components.BusyAvailableToggle
+import com.smarthome.automation.ui.components.ConfirmAcceptButton
 import com.smarthome.automation.ui.components.LiveStatusStepper
+import com.smarthome.automation.ui.components.ShakeRejectButton
 import com.smarthome.automation.ui.theme.EmeraldDark
 import com.smarthome.automation.ui.theme.EmeraldPrimary
 import com.smarthome.automation.ui.theme.EmergencyRed
@@ -62,6 +65,7 @@ fun ProviderDashboardScreen(
     onLogout: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var isAvailable by remember { mutableStateOf(true) }
     val requests by AppDataRepository.requests.collectAsState()
     val providerId = user.providerId ?: "prov_1"
 
@@ -84,6 +88,10 @@ fun ProviderDashboardScreen(
                     actionIconContentColor = Color.White
                 ),
                 actions = {
+                    BusyAvailableToggle(
+                        isAvailable = isAvailable,
+                        onToggle = { isAvailable = !isAvailable }
+                    )
                     IconButton(onClick = onLogout) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Logout")
                     }
@@ -158,18 +166,13 @@ private fun ProviderJobsList(
                     when (job.status) {
                         RequestStatus.REQUESTED -> {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                AnimatedActionButton(
-                                    text = "Accept",
-                                    icon = Icons.Default.Check,
-                                    onClick = { AppDataRepository.updateRequestStatus(job.id, RequestStatus.ACCEPTED) },
+                                ConfirmAcceptButton(
+                                    isConfirmed = false,
+                                    onConfirm = { AppDataRepository.updateRequestStatus(job.id, RequestStatus.ACCEPTED) },
                                     modifier = Modifier.weight(1f)
                                 )
-                                AnimatedActionButton(
-                                    text = "Reject",
-                                    icon = Icons.Default.Close,
-                                    containerColor = EmergencyRed,
-                                    shimmerEnabled = false,
-                                    onClick = { AppDataRepository.updateRequestStatus(job.id, RequestStatus.REJECTED) },
+                                ShakeRejectButton(
+                                    onReject = { AppDataRepository.updateRequestStatus(job.id, RequestStatus.REJECTED) },
                                     modifier = Modifier.weight(1f)
                                 )
                             }

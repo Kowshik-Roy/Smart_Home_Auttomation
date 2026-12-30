@@ -1,6 +1,8 @@
 package com.smarthome.automation.ui.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -497,5 +499,129 @@ fun ScoreBreakdownBar(
                     .background(color)
             )
         }
+    }
+}
+
+@Composable
+fun ConfirmAcceptButton(
+    isConfirmed: Boolean,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scope = rememberCoroutineScope()
+    val scale = remember { Animatable(1f) }
+    val bgColor by animateColorAsState(
+        targetValue = if (isConfirmed) EmeraldPrimary else Color(0xFF1976D2),
+        animationSpec = tween(400),
+        label = "confirm_color"
+    )
+
+    Box(
+        modifier = modifier
+            .scale(scale.value)
+            .clip(RoundedCornerShape(16.dp))
+            .background(bgColor)
+            .clickable(enabled = !isConfirmed) {
+                scope.launch {
+                    scale.animateTo(0.95f, tween(80))
+                    scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+                    onConfirm()
+                }
+            }
+            .padding(vertical = 12.dp, horizontal = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        AnimatedContent(targetState = isConfirmed, label = "confirm_text") { confirmed ->
+            Text(
+                text = if (confirmed) "Confirmed ✓" else "Accept Job",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun ShakeRejectButton(
+    onReject: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val scope = rememberCoroutineScope()
+    val offsetX = remember { Animatable(0f) }
+
+    Box(
+        modifier = modifier
+            .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+            .clip(RoundedCornerShape(16.dp))
+            .background(EmergencyRed)
+            .clickable {
+                scope.launch {
+                    listOf(-12f, 12f, -8f, 8f, 0f).forEach { target ->
+                        offsetX.animateTo(target, tween(45))
+                    }
+                    delay(120)
+                    onReject()
+                }
+            }
+            .padding(vertical = 12.dp, horizontal = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Reject",
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
+    }
+}
+
+@Composable
+fun BusyAvailableToggle(
+    isAvailable: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bgColor by animateColorAsState(
+        targetValue = if (isAvailable) Color(0xFFE8F5E9) else Color(0xFFFFF3E0),
+        animationSpec = tween(350),
+        label = "avail_bg"
+    )
+    val dotColor by animateColorAsState(
+        targetValue = if (isAvailable) Color(0xFF2E7D32) else Color(0xFFE65100),
+        animationSpec = tween(350),
+        label = "avail_dot"
+    )
+
+    val infiniteTransition = rememberInfiniteTransition(label = "avail_pulse")
+    val dotScale by infiniteTransition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 1.3f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+        label = "avail_dot_scale"
+    )
+
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(bgColor)
+            .clickable { onToggle() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .scale(if (isAvailable) dotScale else 1f)
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(dotColor)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = if (isAvailable) "Available" else "Busy",
+            color = dotColor,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp
+        )
     }
 }
