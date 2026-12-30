@@ -20,12 +20,14 @@ enum class ServiceCategory(
     val basePrice: Double,
     val description: String
 ) {
-    AC_REPAIR("AC Repair", 45.0, "Cooling, gas refill, compressor & duct service"),
+    APPLIANCE_REPAIR("Appliance & Gadget", 45.0, "AC, fridge, TV, washing machine & gadget repair"),
     PLUMBING("Plumbing", 35.0, "Pipe leaks, drainage, faucet & water heater"),
     ELECTRICAL("Electrical", 40.0, "Wiring, breaker panel, lighting & outlets"),
-    CLEANING("Cleaning", 30.0, "Deep home cleaning, sanitization & sofa care"),
-    MOVING("Moving", 65.0, "Packing, furniture shifting & safe transport"),
-    CAR_CARE("Car Care", 50.0, "Mobile wash, battery jump, oil & tire check")
+    CLEANING_PEST("Cleaning & Pest", 30.0, "Deep home cleaning, sanitization & pest control"),
+    HOME_MAINTENANCE("Home Maintenance", 38.0, "Carpentry, painting, door locks & general fix"),
+    MOVING_SHIFTING("Moving & Shifting", 65.0, "Packing, furniture shifting & safe transport"),
+    CAR_CARE("Car Care & Repair", 50.0, "Mobile wash, battery jump, oil & tire check"),
+    PERSONAL_CARE("Personal Care", 32.0, "Home salon, grooming & wellness care")
 }
 
 enum class UrgencyLevel(val displayName: String, val surchargeMultiplier: Double) {
@@ -99,6 +101,8 @@ data class ServiceRequest(
     val timeSlot: String,
     val urgency: UrgencyLevel,
     val description: String,
+    val contactPhone: String = "+880 1711-000000",
+    val attachmentName: String? = null,
     val status: RequestStatus,
     val assignedProviderId: String? = null,
     val assignedProviderName: String? = null,

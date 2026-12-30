@@ -46,20 +46,20 @@ object AppDataRepository {
     private val initialProviders = listOf(
         ProviderProfile(
             id = "prov_1",
-            name = "Tariqul Islam",
-            categories = listOf(ServiceCategory.AC_REPAIR, ServiceCategory.ELECTRICAL),
-            rating = 4.9,
+            name = "Rahim Electronics (Tariqul)",
+            categories = listOf(ServiceCategory.APPLIANCE_REPAIR, ServiceCategory.ELECTRICAL),
+            rating = 4.8,
             completedJobs = 214,
             hourlyRate = 38.0,
-            distanceKm = 1.8,
-            availableSlots = listOf("09:00 AM - 11:00 AM", "02:00 PM - 04:00 PM", "06:00 PM - 08:00 PM"),
+            distanceKm = 2.3,
+            availableSlots = listOf("09:00 AM - 11:00 AM", "02:00 PM - 04:00 PM", "04:00 PM - 06:00 PM"),
             isAvailableNow = true,
             experienceYears = 7
         ),
         ProviderProfile(
             id = "prov_2",
             name = "Mehedi Hasan",
-            categories = listOf(ServiceCategory.PLUMBING, ServiceCategory.CLEANING),
+            categories = listOf(ServiceCategory.PLUMBING, ServiceCategory.HOME_MAINTENANCE),
             rating = 4.7,
             completedJobs = 162,
             hourlyRate = 32.0,
@@ -71,7 +71,7 @@ object AppDataRepository {
         ProviderProfile(
             id = "prov_3",
             name = "Sabbir Ahmed",
-            categories = listOf(ServiceCategory.ELECTRICAL, ServiceCategory.AC_REPAIR),
+            categories = listOf(ServiceCategory.ELECTRICAL, ServiceCategory.APPLIANCE_REPAIR),
             rating = 4.6,
             completedJobs = 128,
             hourlyRate = 35.0,
@@ -83,7 +83,7 @@ object AppDataRepository {
         ProviderProfile(
             id = "prov_4",
             name = "Farhana Yasmin",
-            categories = listOf(ServiceCategory.CLEANING, ServiceCategory.MOVING),
+            categories = listOf(ServiceCategory.CLEANING_PEST, ServiceCategory.PERSONAL_CARE),
             rating = 4.95,
             completedJobs = 290,
             hourlyRate = 29.0,
@@ -95,7 +95,7 @@ object AppDataRepository {
         ProviderProfile(
             id = "prov_5",
             name = "Kamrul Hossain",
-            categories = listOf(ServiceCategory.MOVING, ServiceCategory.CAR_CARE),
+            categories = listOf(ServiceCategory.MOVING_SHIFTING, ServiceCategory.CAR_CARE),
             rating = 4.5,
             completedJobs = 98,
             hourlyRate = 48.0,
@@ -107,7 +107,7 @@ object AppDataRepository {
         ProviderProfile(
             id = "prov_6",
             name = "Rafiqul Alam",
-            categories = listOf(ServiceCategory.CAR_CARE, ServiceCategory.PLUMBING),
+            categories = listOf(ServiceCategory.CAR_CARE, ServiceCategory.HOME_MAINTENANCE),
             rating = 4.8,
             completedJobs = 175,
             hourlyRate = 42.0,
@@ -123,7 +123,7 @@ object AppDataRepository {
             id = "REQ-1001",
             customerId = "cust_1",
             customerName = "Aarav Rahman",
-            category = ServiceCategory.AC_REPAIR,
+            category = ServiceCategory.APPLIANCE_REPAIR,
             location = "House 14, Road 7, Dhanmondi, Dhaka",
             date = "2026-12-30",
             timeSlot = "02:00 PM - 04:00 PM",
@@ -131,7 +131,7 @@ object AppDataRepository {
             description = "Split AC stopped cooling and water is leaking indoors.",
             status = RequestStatus.ON_THE_WAY,
             assignedProviderId = "prov_1",
-            assignedProviderName = "Tariqul Islam",
+            assignedProviderName = "Rahim Electronics (Tariqul)",
             matchScore = 94.2,
             createdAt = "Today, 01:15 PM"
         ),
@@ -139,7 +139,7 @@ object AppDataRepository {
             id = "REQ-1002",
             customerId = "cust_1",
             customerName = "Aarav Rahman",
-            category = ServiceCategory.CLEANING,
+            category = ServiceCategory.CLEANING_PEST,
             location = "Apt 4B, Banani DOHS, Dhaka",
             date = "2026-12-28",
             timeSlot = "11:00 AM - 01:00 PM",
@@ -218,6 +218,8 @@ object AppDataRepository {
         timeSlot: String,
         urgency: UrgencyLevel,
         description: String,
+        contactPhone: String = "+880 1711-000000",
+        attachmentName: String? = null,
         provider: ProviderProfile,
         matchScore: Double
     ): ServiceRequest {
@@ -233,6 +235,8 @@ object AppDataRepository {
             timeSlot = timeSlot,
             urgency = urgency,
             description = description,
+            contactPhone = contactPhone,
+            attachmentName = attachmentName,
             status = RequestStatus.REQUESTED,
             assignedProviderId = provider.id,
             assignedProviderName = provider.name,

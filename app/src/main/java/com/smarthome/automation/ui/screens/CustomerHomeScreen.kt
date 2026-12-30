@@ -152,12 +152,14 @@ fun CustomerHomeScreen(
 }
 
 private fun quickIssuesFor(category: ServiceCategory): List<String> = when (category) {
-    ServiceCategory.AC_REPAIR -> listOf("Cooling Issue", "Water Leak", "Gas Refill", "Strange Noise")
+    ServiceCategory.APPLIANCE_REPAIR -> listOf("AC Cooling Issue", "Water Leak", "Gas Refill", "Fridge/TV Fix")
     ServiceCategory.PLUMBING -> listOf("Pipe Leak", "Clogged Drain", "Faucet Repair", "Water Heater")
     ServiceCategory.ELECTRICAL -> listOf("Breaker Trip", "Socket Spark", "Fan/Light Install", "Wiring Check")
-    ServiceCategory.CLEANING -> listOf("Deep Kitchen", "Sofa Sanitization", "Full Home", "Bathroom Care")
-    ServiceCategory.MOVING -> listOf("1-Room Shift", "Full Apartment", "Furniture Pack", "Office Move")
+    ServiceCategory.CLEANING_PEST -> listOf("Deep Kitchen", "Pest Control", "Full Home", "Sofa Sanitization")
+    ServiceCategory.HOME_MAINTENANCE -> listOf("Door Lock Fix", "Wall Painting", "Carpentry", "Tile Repair")
+    ServiceCategory.MOVING_SHIFTING -> listOf("1-Room Shift", "Full Apartment", "Furniture Pack", "Office Move")
     ServiceCategory.CAR_CARE -> listOf("Mobile Wash", "Battery Jump", "Oil Check", "Tire Inflate")
+    ServiceCategory.PERSONAL_CARE -> listOf("Home Haircut", "Facial & Grooming", "Physio Care", "Wellness")
 }
 
 @Composable
@@ -166,8 +168,10 @@ private fun BookServiceTab(
     providers: List<com.smarthome.automation.data.ProviderProfile>,
     onBooked: () -> Unit
 ) {
-    var selectedCategory by remember { mutableStateOf(ServiceCategory.AC_REPAIR) }
-    var location by remember { mutableStateOf("House 22, Road 5, Gulshan, Dhaka") }
+    var selectedCategory by remember { mutableStateOf(ServiceCategory.APPLIANCE_REPAIR) }
+    var location by remember { mutableStateOf("House 22, Road 5, Dhanmondi, Dhaka") }
+    var contactPhone by remember { mutableStateOf("+880 1711-223344") }
+    var attachmentName by remember { mutableStateOf<String?>(null) }
     var date by remember { mutableStateOf("2026-12-30") }
     var selectedSlot by remember { mutableStateOf(AppDataRepository.timeSlots.first()) }
     var isEmergency by remember { mutableStateOf(false) }
@@ -300,6 +304,26 @@ private fun BookServiceTab(
             onValueChange = { location = it },
             label = { Text("Location / Address") },
             modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = contactPhone,
+            onValueChange = { contactPhone = it },
+            label = { Text("Contact Phone") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        FilterChip(
+            selected = attachmentName != null,
+            onClick = {
+                attachmentName = if (attachmentName == null) "issue_photo_01.jpg" else null
+            },
+            label = {
+                Text(
+                    if (attachmentName == null) "+ Attach Optional Photo"
+                    else "Attached: $attachmentName (Tap to remove)"
+                )
+            }
         )
 
         OutlinedTextField(
@@ -449,6 +473,8 @@ private fun BookServiceTab(
                                         timeSlot = selectedSlot,
                                         urgency = urgency,
                                         description = description.ifBlank { "${selectedCategory.displayName} service requested" },
+                                        contactPhone = contactPhone,
+                                        attachmentName = attachmentName,
                                         provider = p,
                                         matchScore = b.totalScore
                                     )
