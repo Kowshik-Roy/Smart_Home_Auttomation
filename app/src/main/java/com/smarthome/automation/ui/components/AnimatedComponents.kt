@@ -10,6 +10,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,11 +45,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.smarthome.automation.data.RequestStatus
+import com.smarthome.automation.ui.theme.EmeraldDark
 import com.smarthome.automation.ui.theme.EmeraldPrimary
 import com.smarthome.automation.ui.theme.EmergencyRed
 
@@ -87,9 +93,9 @@ fun AnimatedActionButton(
         Brush.linearGradient(
             colors = listOf(
                 containerColor,
-                containerColor.copy(alpha = 0.82f),
-                Color.White.copy(alpha = 0.25f),
-                containerColor.copy(alpha = 0.82f),
+                containerColor.copy(alpha = 0.85f),
+                Color.White.copy(alpha = 0.28f),
+                containerColor.copy(alpha = 0.85f),
                 containerColor
             ),
             start = Offset(shimmerOffset, 0f),
@@ -108,12 +114,12 @@ fun AnimatedActionButton(
         modifier = modifier
             .scale(scale)
             .shadow(
-                elevation = if (enabled) 8.dp else 0.dp,
-                shape = RoundedCornerShape(16.dp),
+                elevation = if (enabled) 10.dp else 0.dp,
+                shape = RoundedCornerShape(20.dp),
                 ambientColor = containerColor,
                 spotColor = containerColor
             )
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(bgBrush)
             .clickable(
                 interactionSource = interactionSource,
@@ -150,6 +156,153 @@ fun AnimatedActionButton(
 }
 
 @Composable
+fun FloatingPillBottomNav(
+    items: List<Pair<String, ImageVector>>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+            .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = EmeraldDark, spotColor = EmeraldDark),
+        shape = RoundedCornerShape(32.dp),
+        color = Color.White.copy(alpha = 0.96f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items.forEachIndexed { index, (label, icon) ->
+                val isSelected = index == selectedIndex
+                val scale by animateFloatAsState(
+                    targetValue = if (isSelected) 1.05f else 0.96f,
+                    animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "pill_scale"
+                )
+                Row(
+                    modifier = Modifier
+                        .scale(scale)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(if (isSelected) EmeraldPrimary else Color.Transparent)
+                        .clickable { onSelect(index) }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = if (isSelected) Color.White else Color.Gray,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    if (isSelected) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = label,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MatchScoreRing(
+    score: Double,
+    size: Dp = 58.dp,
+    ringColor: Color = EmeraldPrimary
+) {
+    val animatedSweep by animateFloatAsState(
+        targetValue = ((score.coerceIn(0.0, 100.0) / 100.0) * 360f).toFloat(),
+        animationSpec = tween(durationMillis = 850),
+        label = "ring_sweep"
+    )
+
+    Box(
+        modifier = Modifier.size(size),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(size)) {
+            val strokeWidth = 6.dp.toPx()
+            drawArc(
+                color = ringColor.copy(alpha = 0.16f),
+                startAngle = 0f,
+                sweepAngle = 360f,
+                useCenter = false,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+            drawArc(
+                color = ringColor,
+                startAngle = -90f,
+                sweepAngle = animatedSweep,
+                useCenter = false,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "${score.toInt()}%",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp,
+                color = ringColor
+            )
+            Text(
+                text = "Match",
+                fontSize = 8.sp,
+                color = Color.Gray
+            )
+        }
+    }
+}
+
+@Composable
+fun ShimmerLoadingCard(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "shimmer_card")
+    val offset by infiniteTransition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1100, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_card_offset"
+    )
+    val brush = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFFE0ECEA),
+            Color(0xFFF5FAF9),
+            Color(0xFFE0ECEA)
+        ),
+        start = Offset(offset, 0f),
+        end = Offset(offset + 260f, 120f)
+    )
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(110.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(brush)
+            .padding(16.dp),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = "AI Smart Matching in progress...",
+            color = EmeraldDark,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp
+        )
+    }
+}
+
+@Composable
 fun EmergencyPulseBanner(modifier: Modifier = Modifier) {
     val infiniteTransition = rememberInfiniteTransition(label = "emergency_pulse")
     val alpha by infiniteTransition.animateFloat(
@@ -165,8 +318,8 @@ fun EmergencyPulseBanner(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(EmergencyRed.copy(alpha = alpha * 0.15f))
+            .clip(RoundedCornerShape(16.dp))
+            .background(EmergencyRed.copy(alpha = alpha * 0.16f))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -185,7 +338,7 @@ fun EmergencyPulseBanner(modifier: Modifier = Modifier) {
                 fontSize = 12.sp
             )
             Text(
-                text = "Instant dispatch & priority provider ranking enabled (+35% urgency fee).",
+                text = "Closest & free technician highlighted (+35% urgency fee).",
                 color = EmergencyRed.copy(alpha = 0.85f),
                 fontSize = 11.sp
             )
@@ -214,51 +367,90 @@ fun LiveStatusStepper(status: RequestStatus, modifier: Modifier = Modifier) {
         return
     }
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        steps.forEachIndexed { index, step ->
-            val isCompleted = index <= status.stepIndex
-            val isCurrent = index == status.stepIndex
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.weight(1f)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (isCurrent) 26.dp else 22.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isCompleted) EmeraldPrimary else Color.LightGray.copy(alpha = 0.5f)
-                        ),
-                    contentAlignment = Alignment.Center
+    val infiniteTransition = rememberInfiniteTransition(label = "dot_pulse")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.28f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(650),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "dot_scale"
+    )
+
+    val progressFraction by animateFloatAsState(
+        targetValue = (status.stepIndex.toFloat() / (steps.size - 1)).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 600),
+        label = "line_progress"
+    )
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 4.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color.LightGray.copy(alpha = 0.4f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progressFraction)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(EmeraldPrimary)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            steps.forEachIndexed { index, step ->
+                val isCompleted = index <= status.stepIndex
+                val isCurrent = index == status.stepIndex
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f)
                 ) {
-                    if (isCompleted) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    } else {
-                        Text(
-                            text = "${index + 1}",
-                            fontSize = 10.sp,
-                            color = Color.DarkGray,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Box(
+                        modifier = Modifier
+                            .scale(if (isCurrent) pulseScale else 1f)
+                            .size(if (isCurrent) 26.dp else 22.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (isCompleted) EmeraldPrimary else Color.LightGray.copy(alpha = 0.5f)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (isCompleted) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        } else {
+                            Text(
+                                text = "${index + 1}",
+                                fontSize = 10.sp,
+                                color = Color.DarkGray,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = step.displayName,
+                        fontSize = 9.sp,
+                        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isCompleted) EmeraldPrimary else Color.Gray,
+                        maxLines = 1
+                    )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = step.displayName,
-                    fontSize = 9.sp,
-                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isCompleted) EmeraldPrimary else Color.Gray,
-                    maxLines = 1
-                )
             }
         }
     }
