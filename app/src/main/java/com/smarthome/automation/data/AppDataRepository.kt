@@ -154,8 +154,9 @@ object AppDataRepository {
                 invoiceNumber = "INV-2026-1002",
                 baseFee = 30.0,
                 emergencySurcharge = 0.0,
-                platformFee = 3.0,
-                totalAmount = 33.0,
+                platformFee = 1.5,
+                technicianShare = 28.5,
+                totalAmount = 30.0,
                 generatedAt = "28 Dec, 01:05 PM"
             ),
             review = Review(
@@ -252,16 +253,36 @@ object AppDataRepository {
         _requests.update { list ->
             list.map { req ->
                 if (req.id != requestId) return@map req
+
+                // Smart Auto-Reassign if rejected by current provider
+                if (newStatus == RequestStatus.REJECTED) {
+                    val nextBest = _providers.value.firstOrNull { p ->
+                        p.id != req.assignedProviderId &&
+                            p.categories.contains(req.category) &&
+                            !hasSlotConflict(p.id, req.date, req.timeSlot)
+                    }
+                    if (nextBest != null) {
+                        return@map req.copy(
+                            status = RequestStatus.REQUESTED,
+                            assignedProviderId = nextBest.id,
+                            assignedProviderName = "${nextBest.name} (Auto-Reassigned)"
+                        )
+                    }
+                }
+
                 val invoice = if (newStatus == RequestStatus.COMPLETED && req.invoice == null) {
                     val base = req.category.basePrice
                     val surcharge = base * req.urgency.surchargeMultiplier
-                    val platformFee = (base + surcharge) * 0.10
+                    val total = base + surcharge
+                    val platformFee = total * 0.05 // 5% platform fee
+                    val technicianShare = total * 0.95 // 95% fair-pay to technician
                     Invoice(
                         invoiceNumber = "INV-2026-${req.id.removePrefix("REQ-")}",
                         baseFee = base,
                         emergencySurcharge = surcharge,
                         platformFee = platformFee,
-                        totalAmount = base + surcharge + platformFee,
+                        technicianShare = technicianShare,
+                        totalAmount = total,
                         generatedAt = "Today, $now"
                     )
                 } else {

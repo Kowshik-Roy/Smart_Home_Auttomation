@@ -601,8 +601,10 @@ private fun MyRequestsTab(
                     Text("Invoice #: ${inv.invoiceNumber}", fontWeight = FontWeight.Bold)
                     Text("Base Service Fee: $${inv.baseFee}")
                     Text("Emergency Surcharge: $${inv.emergencySurcharge}")
-                    Text("Platform Fee (10%): $${inv.platformFee}")
+                    Text("Technician Fair-Pay (95%): $${inv.technicianShare}", color = EmeraldDark, fontWeight = FontWeight.SemiBold)
+                    Text("Platform Fee (5%): $${inv.platformFee}")
                     Text("Total Paid: $${inv.totalAmount}", fontWeight = FontWeight.ExtraBold, color = EmeraldPrimary)
+                    Text(inv.warrantyText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AmberAccent)
                     Text("Generated: ${inv.generatedAt}", fontSize = 11.sp, color = Color.Gray)
                 }
             },

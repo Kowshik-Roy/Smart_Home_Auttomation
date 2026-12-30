@@ -48,8 +48,10 @@ object SmartMatchingEngine {
                 // 3. Rating (20 points)
                 val ratingScore = (provider.rating / 5.0).coerceIn(0.0, 1.0) * 20.0
 
-                // 4. Expertise (15 points)
-                val expertiseScore = min(15.0, (provider.experienceYears / 10.0) * 15.0)
+                // 4. Expertise (15 points) + Workload Balancing bonus for fewer completed jobs
+                val baseExpertise = min(15.0, (provider.experienceYears / 10.0) * 15.0)
+                val workloadBonus = if (provider.completedJobs < 150) 2.0 else 0.0
+                val expertiseScore = min(15.0, baseExpertise + workloadBonus)
 
                 // 5. Price (10 points) - BDT equivalent (hourlyRate * 25)
                 val priceBdt = (provider.hourlyRate * 25.0).coerceAtLeast(1.0)

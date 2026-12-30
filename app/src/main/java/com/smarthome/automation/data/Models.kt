@@ -81,7 +81,9 @@ data class Invoice(
     val baseFee: Double,
     val emergencySurcharge: Double,
     val platformFee: Double,
+    val technicianShare: Double,
     val totalAmount: Double,
+    val warrantyText: String = "7-Day Free Re-Service Warranty",
     val generatedAt: String
 )
 
