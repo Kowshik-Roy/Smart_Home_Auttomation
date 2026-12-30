@@ -26,7 +26,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,107 +38,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.smarthome.automation.data.AppDataRepository
-import com.smarthome.automation.data.DemoUser
-import com.smarthome.automation.data.ServiceRequest
 import com.smarthome.automation.ui.theme.EmeraldDark
 import com.smarthome.automation.ui.theme.EmeraldPrimary
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun InAppChatScreen(
-    request: ServiceRequest,
-    currentUser: DemoUser,
-    onBack: () -> Unit
-) {
-    val allMessages by AppDataRepository.chatMessages.collectAsState()
-    val messages = remember(allMessages, request.id) {
-        allMessages.filter { it.requestId == request.id }
-    }
-    var inputText by remember { mutableStateOf("") }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Chat • ${request.id}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(request.category.displayName, fontSize = 11.sp, color = Color.White.copy(alpha = 0.8f))
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = EmeraldPrimary,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White
-                )
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            LazyColumn(
-                modifier = Modifier.weight(1f).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(messages, key = { it.id }) { msg ->
-                    val isMine = msg.senderRole == currentUser.role
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = if (isMine) Alignment.End else Alignment.Start
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (isMine) EmeraldPrimary else Color(0xFFE0F2F1))
-                                .padding(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = "${msg.senderName} • ${msg.timestamp}",
-                                    fontSize = 10.sp,
-                                    color = if (isMine) Color.White.copy(alpha = 0.8f) else EmeraldDark
-                                )
-                                Text(
-                                    text = msg.text,
-                                    color = if (isMine) Color.White else Color.Black,
-                                    fontSize = 14.sp
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { inputText = it },
-                    placeholder = { Text("Type a message...") },
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = {
-                    AppDataRepository.sendChatMessage(
-                        requestId = request.id,
-                        senderName = currentUser.name,
-                        senderRole = currentUser.role,
-                        text = inputText
-                    )
-                    inputText = ""
-                }) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = EmeraldPrimary)
-                }
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -228,12 +128,12 @@ private fun generateAssistantReply(query: String): String {
         "emergency" in q || "urgent" in q ->
             "For urgent issues (water leak, power outage, AC failure), toggle 'Emergency Priority Mode'. It prioritizes immediately available pros (+35% urgency fee)."
         "ac" in q || "cooling" in q ->
-            "Select 'AC Repair' ($45 base). Tariqul Islam (94%+ match) is top-rated for AC diagnostics & gas refills."
+            "Select 'Appliance & Gadget' ($45 base). Rahim Electronics (Tariqul) is top-rated for AC diagnostics & gas refills."
         "plumb" in q || "leak" in q || "pipe" in q ->
-            "Select 'Plumbing' ($35 base). Mehedi Hasan and Rafiqul Alam are available for pipe & drainage repairs."
+            "Select 'Plumbing' ($35 base). Mehedi Hasan is available for pipe & drainage repairs."
         "price" in q || "cost" in q || "invoice" in q ->
-            "Base fees: Cleaning $30, Plumbing $35, Electrical $40, AC Repair $45, Car Care $50, Moving $65. Invoices are auto-generated upon completion."
+            "Base fees: Cleaning & Pest $30, Personal Care $32, Plumbing $35, Home Maintenance $38, Electrical $40, Appliance & Gadget $45, Car Care $50, Moving $65."
         else ->
-            "You can book any of our 6 categories (AC Repair, Plumbing, Electrical, Cleaning, Moving, Car Care) with 100-point Smart Matching and zero double-booking!"
+            "You can book any of our 8 categories with 100-point Smart Matching and zero double-booking!"
     }
 }
